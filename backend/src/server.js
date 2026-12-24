@@ -19,7 +19,6 @@ const helmet = require("helmet");
 const session = require("express-session");
 const { RedisStore } = require("connect-redis");
 const OS = require("os");
-const cronMysql = require("./cron/cron-mysql");
 const redisService = require("./redisService");
 const { SESSION_COOKIE_NAME, SESSION_TTL_SECONDS } = require("./auth/constants");
 
@@ -106,10 +105,6 @@ const bootstrap = async () => {
    * The middlewares that answer for themselves — `validate`, the CSRF and session checks — are
    * unaffected: they never call `next(err)`, precisely because this was missing. */
   app.use(require("./utils/errorHandlerMiddleware"));
-
-  if (process.env.NODE_ENV === "production") {
-    cronMysql();
-  }
 
   app.listen(process.env.PORT, () => console.log(`Server started on port ${process.env.PORT}`));
 };
