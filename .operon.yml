@@ -1,0 +1,71 @@
+# bkmk — checks on every pull request, deploy on every merge to master (BMK-81). It replaces
+# deploy-api.sh and deploy-front.sh, and keeps their folders on ks-b:
+# /var/www/bkmk/{backend,backend.bak,backend-releases,front,front.bak,front-releases}.
+
+workflows:
+  # Lint, types and unit tests. No build here: the build on ks-b and the health check cover it.
+  ci:
+    when:
+      - event: pull_request
+    cancel_previous: true
+    steps:
+      - name: api
+        image: node:24.11.1-bookworm-slim
+        directory: backend
+        depends_on: []
+        commands:
+          - npm install -g pnpm@12.2.1 >/dev/null
+          - pnpm install --frozen-lockfile
+          - pnpm lint
+          - pnpm test
+
+      - name: front
+        image: node:24.11.1-bookworm-slim
+        directory: frontend
+        depends_on: []
+        commands:
+          - npm install -g pnpm@12.2.1 >/dev/null
+          - pnpm install --frozen-lockfile
+          - pnpm lint
+          - pnpm exec next typegen
+          - pnpm exec tsc --noEmit
+
+  # The API first, then the front once the API is live; each only when its folder changed. A failed
+  # health check puts the previous release back.
+  deploy:
+    when:
+      - event: merge
+        branch: master
+    deploy:
+      # An Express API run from source: `nest-api` is only the name of Operon's pm2 API target.
+      - target: nest-api
+        app: bkmk
+        path: [backend/**, .operon.yml]
+        # No public route answers 200. This one goes through Express and the session store, and
+        # refuses a visitor who is not signed in.
+        health: { path: /users/csrf, status: 401, timeout_s: 5, retries: 9 }
+        layout:
+          source: backend
+          live: backend
+          ecosystem: backend/pm2.config.cjs
+          pm2: bkmk-server
+          # The production settings are not in the repository: each release takes the live one's.
+          build: cp -p /var/www/bkmk/backend/ecosystem.config.js ecosystem.config.js
+          migrate: bash scripts/migrate-release.sh
+          zeus_ecosystem: backend/ecosystem.config.js
+      - target: next-front
+        app: bkmk
+        path: [frontend/**, .operon.yml]
+        health: { path: /login/, timeout_s: 5, retries: 9 }
+        layout:
+          source: frontend
+          live: front
+          releases: front-releases
+          ecosystem: front/ecosystem.config.cjs
+          pm2: bkmk-front
+          # Operon carries the live .env.production into the release. This one is tracked and holds
+          # no secret, so the merged commit's version is put back before the build reads it.
+          build: >-
+            git -C /var/www/bkmk/.operon/repo show "$OPERON_COMMIT:frontend/.env.production" > .env.production &&
+            pnpm build
+          zeus_ecosystem: backend/ecosystem.config.js
