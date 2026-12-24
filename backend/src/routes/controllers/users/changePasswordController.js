@@ -28,10 +28,9 @@ module.exports = async (req, res, next) => {
   const conn = await dbConnection();
 
   try {
-    const [rows] = await conn.execute(
-      "SELECT id, name, email, password, recovery_passphrase FROM user WHERE id = ?;",
-      [req.user.id],
-    );
+    const [rows] = await conn.execute("SELECT id, name, email, password, recovery_passphrase FROM user WHERE id = ?;", [
+      req.user.id,
+    ]);
     const user = rows[0];
 
     // The session outlived the account — same guard `getMeController` uses, for the same reason.

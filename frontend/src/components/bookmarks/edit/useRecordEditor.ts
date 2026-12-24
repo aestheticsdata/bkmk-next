@@ -24,15 +24,7 @@ import type { BookmarkDraft } from "@components/bookmarks/draft";
  *
  * The two navigations are the caller's, because they differ: the modal goes back, the full page goes
  * to the record it was editing. */
-function useRecordEditor({
-  id,
-  onSaved,
-  onRemoved,
-}: {
-  id: string;
-  onSaved: () => void;
-  onRemoved: () => void;
-}) {
+function useRecordEditor({ id, onSaved, onRemoved }: { id: string; onSaved: () => void; onRemoved: () => void }) {
   const { record, missing, isLoading, isError, remove } = useBookmarkRecord(id);
   const [state, setState] = useState<{ id: string; original: BookmarkDraft; draft: BookmarkDraft }>();
   const [submitted, setSubmitted] = useState(false);

@@ -11,6 +11,13 @@
 - Zustand
 
 
+### Checks and deploys
+
+Operon runs both, from `.operon.yml`: lint, types and tests on every pull request, then the API and
+the front on every merge to `master`, each only when its folder changed. A release that fails its
+health check is rolled back. The API's production settings are the untracked `ecosystem.config.js`
+in `/var/www/bkmk/backend` on the server; every release copies them from the live one.
+
 ### Demo data
 
 The house dev account, `local.dev@mock.io`, is filled with an invented index by the seeder — which

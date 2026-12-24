@@ -32,11 +32,7 @@ function StatusBar() {
      a word of their own rather than being quietly counted as armed. */
   const onAlarms = screen === "reminders";
   const paused = counts.remindersPaused ?? 0;
-  const count = onAlarms
-    ? counts.reminders === undefined
-      ? undefined
-      : counts.reminders - paused
-    : counts.bookmarks;
+  const count = onAlarms ? (counts.reminders === undefined ? undefined : counts.reminders - paused) : counts.bookmarks;
   const format = onAlarms
     ? (value: string) =>
         paused > 0 ? SHELL_TEXT.status.armedWithPaused(value, String(paused)) : SHELL_TEXT.status.armed(value)

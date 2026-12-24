@@ -18,10 +18,9 @@ const toAuthUser = require("./helpers/toAuthUser");
 
 module.exports = async (req, res) => {
   const conn = await dbConnection();
-  const [users] = await conn.execute(
-    "SELECT id, name, email, recovery_passphrase FROM user WHERE id = ?;",
-    [req.user.id],
-  );
+  const [users] = await conn.execute("SELECT id, name, email, recovery_passphrase FROM user WHERE id = ?;", [
+    req.user.id,
+  ]);
   await conn.end();
 
   // The session outlived the account. Ten-minute sessions make this unlikely rather than

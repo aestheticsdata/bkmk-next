@@ -64,6 +64,7 @@ function AlarmsLoad({ armed }: { armed: number }) {
           bars are wider than they are tall — at 1440 there are fourteen of them across 1320px — and
           a bar wider than it is tall stops reading as a bar. */}
       <div
+        role="group"
         aria-label={ALARMS_TEXT.aria.load}
         className="flex h-28 items-end gap-1 @max-3xl:h-16"
       >
