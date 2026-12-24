@@ -6,3 +6,5 @@ allowBuilds:
   # d'instructions du CPU). Elle échoue à compiler sur pas mal de machines et ssh2
   # s'en passe très bien.
   cpu-features: false
+  # Encodes the screenshots as WebP (BMK-80).
+  sharp: true

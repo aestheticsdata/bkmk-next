@@ -99,7 +99,7 @@ const bookmarkIdParamsSchema = z.object({ id: idSchema });
 
 /** `GET /bookmarks/upload/:id` — the screenshot is read off the disk by name.
  *
- * The filename is constrained to what `jimpHelper` generates
+ * The filename is constrained to what `screenshotFiles` generates
  * (`screenshot--user-<id>-<uuid>.<ext>`): word characters, dots and hyphens. **No slash and
  * no `..`**, because the controller concatenates this into a path — COS-295 also hardened the
  * read itself with `basename`, and this is the boundary half of the same fix. */

@@ -12,8 +12,8 @@ import { useEffect, useId, useState } from "react";
  *  the form would only learn about it as a failed commit. */
 const MAX_SHOT_BYTES = 10_000_000;
 
-/** What `jimpHelper` can actually open, and what the legacy file input accepted. */
-const ACCEPTED_TYPES = ["image/png", "image/jpeg"];
+/** What `encodeScreenshot` accepts on the API side; whatever comes in is stored as WebP. */
+const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 /* `shot` — the screenshot, and the right pane's first block (COS-302).
  *
