@@ -5,8 +5,7 @@ const marshallCategories = require("./helpers/marshallCategories");
 /* `GET /bookmarks/export?format=json|csv|html` — the whole index, out (COS-333).
  *
  * There was no way out at all. `POST /bookmarks/import` reads a file in and nothing ever wrote one,
- * so the only readable copy of an account's records was the `mysqldump` `cron/cron-mysql.js` ships
- * over SFTP twice a day. `helpers/exportFormats` is what each format looks like and why.
+ * so the only readable copy of an account's records was the database dump. `helpers/exportFormats` is what each format looks like and why.
  *
  * ⚠️ **The whole index, not the filtered view.** The join is `getBookmarksController`'s, minus its
  * filters and minus its `LIMIT`: an export is what you take when you are leaving or backing up, and
