@@ -458,7 +458,7 @@ const generateRecords = () => {
 /* ── The screenshots ──────────────────────────────────────────────────────────────────────────── */
 
 /** A picture of a page that does not exist: a dark address bar, the title in large type, and grey
- *  bars where the paragraphs would be. 1024 wide, which is what `jimpHelper` resizes an upload to. */
+ *  bars where the paragraphs would be. 1024 wide, which is what `screenshotFiles` resizes an upload to. */
 const drawScreenshot = async (fonts, record, file) => {
   const image = new jimp(1024, 640, "#f3f1ea");
   image.composite(new jimp(1024, 52, "#2a2d31"), 0, 0);

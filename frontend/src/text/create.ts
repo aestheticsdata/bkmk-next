@@ -113,10 +113,10 @@ export const CREATE_TEXT = {
      *  file — the record screen's own note — and this field is being edited, not consulted. */
     captured: "captured",
     recapture: "re-capture",
-    /** Beside the file button: what the picker and `jimpHelper` both accept. */
-    accept: "png or jpeg",
+    /** Beside the file button: what the picker and the API both accept. */
+    accept: "png, jpeg or webp",
     tooLarge: "file is over 10 mb",
-    wrongType: "png or jpeg only",
+    wrongType: "png, jpeg or webp only",
   },
 
   preview: {

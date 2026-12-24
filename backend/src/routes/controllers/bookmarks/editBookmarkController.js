@@ -2,7 +2,7 @@ const { format } = require("date-fns");
 const dbConnection = require("../../../db/dbinitmysql");
 const { httpError } = require("../../../helpers/httpError");
 const { normaliseUrl } = require("../../../helpers/normaliseUrl");
-const jimpHelper = require("./helpers/jimpHelper");
+const screenshotFiles = require("./helpers/screenshotFiles");
 const generateHexColor = require("./helpers/generateHexColor");
 const { storedText } = require("./helpers/storedText");
 
@@ -172,7 +172,7 @@ const applyAlarm = async (conn, bookmark, reminder) => {
  *  that is gone is what the record screen would try to fetch. */
 const dropScreenshot = async (conn, bookmark) => {
   if (!bookmark.screenshot) return;
-  await jimpHelper.deleteScreenshot({ filename: bookmark.screenshot, userID: bookmark.user_id });
+  await screenshotFiles.deleteScreenshot({ filename: bookmark.screenshot, userID: bookmark.user_id });
   await conn.execute("UPDATE bookmark SET screenshot=NULL WHERE id=? AND user_id=?", [bookmark.id, bookmark.user_id]);
 };
 
@@ -238,9 +238,10 @@ module.exports = async (req, res) => {
     await applyAlarm(conn, bookmark, req.body.reminder);
 
     if (req.file) {
-      // A replacement removes the previous file: the column holds one name.
+      /* A replacement removes the previous file: the column holds one name. The new one is written
+       * first, so a picture that is refused leaves the record with the screenshot it had. */
+      const filename = await screenshotFiles.createScreenshot({ file: req.file, userID: bookmark.user_id });
       await dropScreenshot(conn, bookmark);
-      const filename = await jimpHelper.createScreenshot({ file: req.file, userID: bookmark.user_id });
       await conn.execute("UPDATE bookmark SET screenshot=? WHERE id=? AND user_id=?", [
         filename,
         bookmark.id,

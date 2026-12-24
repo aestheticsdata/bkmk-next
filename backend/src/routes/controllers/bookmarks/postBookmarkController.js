@@ -2,7 +2,7 @@ const { format } = require("date-fns");
 const dbConnection = require("../../../db/dbinitmysql");
 const { httpError } = require("../../../helpers/httpError");
 const { normaliseUrl } = require("../../../helpers/normaliseUrl");
-const jimpHelper = require("./helpers/jimpHelper");
+const screenshotFiles = require("./helpers/screenshotFiles");
 const generateHexColor = require("./helpers/generateHexColor");
 const { storedText } = require("./helpers/storedText");
 
@@ -82,7 +82,7 @@ const applyCategories = async (conn, bookmarkID, userID, categories) => {
  * covers it. The five `conn.end()` of the error paths went with it.
  *
  * ⚠️ **The screenshot stays outside the transaction, and that is deliberate.**
- * `jimpHelper.createScreenshot` writes to disk before the connection is even opened, so a rollback
+ * `screenshotFiles.createScreenshot` writes to disk before the connection is even opened, so a rollback
  * leaves an orphan file. It is the arbitration already written in `editBookmarkController` — an
  * orphan file is a cheaper wrong than a row naming a file that is not there — and it holds here too.
  *
@@ -97,7 +97,7 @@ module.exports = async (req, res) => {
 
   let screenshotFilename = null;
   if (req.file) {
-    screenshotFilename = await jimpHelper.createScreenshot({
+    screenshotFilename = await screenshotFiles.createScreenshot({
       file: req.file,
       userID,
     });

@@ -19,7 +19,7 @@ const config = {
  * saved leaked a connection for the life of the process.
  *
  * Failures are surfaced by logging, not by rejecting, because both callers are fire-and-forget:
- * `jimpHelper.createScreenshot` does not await the screenshot backup, and `deleteFile` has no
+ * `screenshotFiles.createScreenshot` does not await the screenshot backup, and `deleteFile` has no
  * caller at all. Handing them a promise that rejects would only trade an unhandled `error` event
  * for an unhandled rejection — the same crash wearing a different hat.
  */
