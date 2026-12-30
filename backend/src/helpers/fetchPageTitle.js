@@ -1,5 +1,6 @@
 const { lookup } = require("node:dns").promises;
 const net = require("node:net");
+const { EXTERNAL_API, errorCode, recordExternalCall } = require("./zeusReport");
 
 /* One outbound fetch of a page the user is about to bookmark, and its title (COS-329).
  *
@@ -58,6 +59,24 @@ const MAX_REDIRECTS = 3;
  *  a borrowed browser string would be a lie told to every site the user bookmarks. */
 const USER_AGENT = "bkmk/1.0 (+https://github.com/aestheticsdata/bkmk-next; fetches page titles)";
 
+const DNS_IS_DOWN = "EAI_AGAIN";
+
+/* What counts as a failed call in Zeus (BMK-83): the network or this server broke down, or nothing
+ * came back in time. The rest is the site's own business and says nothing about bkmk — a 403 or a 500,
+ * a refused connection, an expired certificate, a name that does not exist. */
+const BREAKDOWNS = new Set([
+  DNS_IS_DOWN,
+  "ENETDOWN",
+  "ENETUNREACH",
+  "EHOSTUNREACH",
+  "EADDRNOTAVAIL",
+  "EMFILE",
+  "ENFILE",
+  "ETIMEDOUT",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "TimeoutError",
+]);
+
 /* Addresses that are not "somewhere on the internet".
  *
  * `169.254.0.0/16` is the one worth naming: it is where every cloud provider parks its instance
@@ -93,7 +112,9 @@ const resolvesPublicly = async (hostname) => {
   try {
     const addresses = await lookup(hostname, { all: true });
     return addresses.length > 0 && addresses.every(({ address }) => !isPrivateAddress(address));
-  } catch {
+  } catch (error) {
+    // The resolver itself is down: nothing is known of the name, and Zeus has to hear of it.
+    if (error.code === DNS_IS_DOWN) throw error;
     // A name that does not resolve is not a page. Same answer as a refused one, from here.
     return false;
   }
@@ -296,6 +317,9 @@ const fetchPageTitle = async (raw) => {
   const url = readable(raw);
   if (!url) return nothing;
 
+  const startedAt = new Date();
+  let failure = null;
+
   try {
     const landed = await fetchFollowing(url);
     if (!landed?.response.ok) {
@@ -311,9 +335,14 @@ const fetchPageTitle = async (raw) => {
     }
 
     return { title: titleFrom(headOf(await readHead(landed.response))) };
-  } catch {
+  } catch (error) {
     // The host did not answer at all — a timeout, a reset, a name that stopped resolving mid-chain.
+    const code = errorCode(error);
+    if (BREAKDOWNS.has(code)) failure = code;
     return nothing;
+  } finally {
+    // One page asked for is one call, redirects included. Never its address: only whether it worked.
+    recordExternalCall({ api: EXTERNAL_API.bookmarkedPages, startedAt, failure });
   }
 };
 
