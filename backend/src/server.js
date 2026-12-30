@@ -20,6 +20,7 @@ const session = require("express-session");
 const { RedisStore } = require("connect-redis");
 const OS = require("os");
 const redisService = require("./redisService");
+const { startReporting } = require("./helpers/zeusReport");
 const { SESSION_COOKIE_NAME, SESSION_TTL_SECONDS } = require("./auth/constants");
 
 process.env.UV_THREADPOOL_SIZE = OS.cpus().length;
@@ -106,6 +107,7 @@ const bootstrap = async () => {
    * unaffected: they never call `next(err)`, precisely because this was missing. */
   app.use(require("./utils/errorHandlerMiddleware"));
 
+  startReporting();
   app.listen(process.env.PORT, () => console.log(`Server started on port ${process.env.PORT}`));
 };
 
