@@ -108,7 +108,8 @@ const bootstrap = async () => {
   app.use(require("./utils/errorHandlerMiddleware"));
 
   startReporting();
-  app.listen(process.env.PORT, () => console.log(`Server started on port ${process.env.PORT}`));
+  // This machine only: nginx and the front are the callers, and they run beside it.
+  app.listen(process.env.PORT, "127.0.0.1", () => console.log(`Server started on port ${process.env.PORT}`));
 };
 
 // Exit rather than leave an unhandled rejection: an unreachable Redis or a missing secret
